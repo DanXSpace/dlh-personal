@@ -1,10 +1,11 @@
 ---
 /**
- * LiftDay case study, figure: how the AI template builder changed. Above, the
- * first approach, where the model planned the week. Below, the current one:
- * the model only reads the request and quotes its evidence; a dashed boundary
- * separates that from the deterministic Swift that checks the quotes, builds
- * the plan from rules and shows an editable preview (ADR-0003).
+ * LiftDay case study, figure: how the plan builder changed. Above, the first
+ * approach, where the model planned the week. Below, the shipped design: the
+ * on-device model optionally reads a description and quotes its evidence; a
+ * dashed boundary separates that from deterministic Swift checking the quotes
+ * to pre-fill the Plan form, the person confirming the required answers, and
+ * Swift building the plan from coaching rules (ADR-0003, ADR-0010).
  * Drawn twice: wide from 768px, stacked below (Diagram's `d-wide`/`d-narrow`).
  */
 import { arrow, boxLines, type Box, type TextLine } from './svg.ts';
@@ -17,6 +18,14 @@ interface Drawing {
   rules: { x1: number; y1: number; x2: number; y2: number; dashed?: boolean }[];
 }
 
+const labels = {
+  initial: 'A · Initial approach',
+  shipped: 'B · Shipped approach',
+  modelBand: 'Model · optional pre-fill',
+  decisionBand: 'Swift + person · confirm & decide',
+  footnote: ['Unconfirmed details stay blank;', 'equipment is never guessed.'] as const,
+};
+
 const failures = [
   '× Incorrect training day counts',
   '× Equipment outside the user’s constraints',
@@ -24,14 +33,14 @@ const failures = [
 ];
 const before = [['User request'], ['Language model'], ['Workout plan']];
 const modelSide: [string[], string[]?][] = [
-  [['User request']],
+  [['Optional description']],
   [['On-device model'], ['reads the request']],
-  [['Structured intent'], ['+ supporting quotes']],
+  [['Structured details'], ['+ supporting quotes']],
 ];
-const swiftSide: [string[], string[]][] = [
-  [['Check quotes'], ['against the request']],
-  [['Build the plan'], ['from coaching rules']],
-  [['Editable preview'], ['saved on approval']],
+const decisionSide: [string[], string[]][] = [
+  [['Check quotes'], ['fill the Plan form']],
+  [['Person confirms'], ['required answers']],
+  [['Swift builds plan'], ['from coaching rules']],
 ];
 
 const col = [0, 260, 520];
@@ -40,7 +49,7 @@ const wide: Drawing = {
   boxes: [
     ...before.map((lines, i) => ({ x: col[i]!, y: 28, w: 200, h: 48, lines })),
     ...modelSide.map(([lines, subtitle], i) => ({ x: col[i]!, y: 220, w: 200, h: 56, lines, subtitle })),
-    ...swiftSide.map(([lines, subtitle], i) => ({ x: col[i]!, y: 360, w: 200, h: 56, lines, subtitle })),
+    ...decisionSide.map(([lines, subtitle], i) => ({ x: col[i]!, y: 360, w: 200, h: 56, lines, subtitle })),
   ],
   arrows: [
     arrow([[200, 52], [260, 52]]),
@@ -56,23 +65,23 @@ const wide: Drawing = {
     { x1: 0, y1: 322, x2: 720, y2: 322, dashed: true },
   ],
   texts: [
-    { x: 0, y: 14, text: 'A · Initial approach', label: true, muted: true },
+    { x: 0, y: 14, text: labels.initial, label: true, muted: true },
     ...failures.map((text, i) => ({ x: 0, y: 108 + i * 20, text, muted: true })),
-    { x: 0, y: 204, text: 'B · Revised approach', label: true, muted: true },
-    { x: 720, y: 204, text: 'Model · interprets', anchor: 'end' as const, label: true, muted: true },
-    { x: 720, y: 344, text: 'Deterministic Swift · decides', anchor: 'end' as const, label: true, muted: true },
-    { x: 100, y: 446, text: 'Unsupported details', anchor: 'middle' as const, muted: true },
-    { x: 100, y: 463, text: 'are shown as guesses', anchor: 'middle' as const, muted: true },
+    { x: 0, y: 204, text: labels.shipped, label: true, muted: true },
+    { x: 720, y: 204, text: labels.modelBand, anchor: 'end' as const, label: true, muted: true },
+    { x: 720, y: 344, text: labels.decisionBand, anchor: 'end' as const, label: true, muted: true },
+    { x: 0, y: 446, text: labels.footnote[0], muted: true },
+    { x: 0, y: 463, text: labels.footnote[1], muted: true },
   ],
 };
 
 const narrow: Drawing = {
-  viewBox: '0 0 340 840',
+  viewBox: '0 0 340 854',
   boxes: [
     ...before.map((lines, i) => ({ x: 0, y: 28 + i * 60, w: 340, h: 40, lines })),
-    { x: 0, y: 340, w: 340, h: 40, lines: ['User request'] },
+    { x: 0, y: 340, w: 340, h: 40, lines: modelSide[0]![0] },
     ...modelSide.slice(1).map(([lines, subtitle], i) => ({ x: 0, y: 400 + i * 72, w: 340, h: 52, lines, subtitle })),
-    ...swiftSide.map(([lines, subtitle], i) => ({ x: 0, y: 600 + i * 72, w: 340, h: 52, lines, subtitle })),
+    ...decisionSide.map(([lines, subtitle], i) => ({ x: 0, y: 600 + i * 72, w: 340, h: 52, lines, subtitle })),
   ],
   arrows: [
     arrow([[170, 68], [170, 88]]),
@@ -88,12 +97,13 @@ const narrow: Drawing = {
     { x1: 0, y1: 552, x2: 340, y2: 552, dashed: true },
   ],
   texts: [
-    { x: 0, y: 14, text: 'A · Initial approach', label: true, muted: true },
+    { x: 0, y: 14, text: labels.initial, label: true, muted: true },
     ...failures.map((text, i) => ({ x: 0, y: 214 + i * 18, text, muted: true })),
-    { x: 0, y: 306, text: 'B · Revised approach', label: true, muted: true },
-    { x: 0, y: 326, text: 'Model · interprets', label: true, muted: true },
-    { x: 340, y: 574, text: 'Deterministic Swift · decides', anchor: 'end' as const, label: true, muted: true },
-    { x: 0, y: 824, text: 'Unsupported details are shown as guesses.', muted: true },
+    { x: 0, y: 306, text: labels.shipped, label: true, muted: true },
+    { x: 0, y: 326, text: labels.modelBand, label: true, muted: true },
+    { x: 340, y: 574, text: labels.decisionBand, anchor: 'end' as const, label: true, muted: true },
+    { x: 0, y: 822, text: labels.footnote[0], muted: true },
+    { x: 0, y: 840, text: labels.footnote[1], muted: true },
   ],
 };
 

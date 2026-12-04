@@ -6,7 +6,7 @@ import { expect, test } from '@playwright/test';
 
 const diagrams = [
   { name: 'Diagram of the LiftDay iOS app depending on the WorkoutCore Swift package.', label: 'FIG. 04 / APPLICATION ARCHITECTURE' },
-  { name: 'Diagram comparing the first and current designs of the AI template builder.', label: 'FIG. 05 / AI TEMPLATE BUILDER' },
+  { name: 'Diagram comparing the first and shipped designs of the LiftDay plan builder.', label: 'FIG. 05 / PLAN BUILDER' },
 ];
 
 for (const [width, shown, hidden] of [
