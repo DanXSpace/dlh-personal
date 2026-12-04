@@ -1,9 +1,8 @@
 ---
-# LiftDay case study (/work/liftday). Copy supplied by the owner in the case
-# study revision (2026-11-20), checked against the private LiftDay repo
-# (DanXSpace/liftday at 5d0caa1). Where the repo disagreed, the wording was
-# corrected and the change listed in that revision's report. Screenshots are
-# real simulator captures with sample data (see docs/asset-rights.md).
+# LiftDay case study (/work/liftday). Updated for the LiftDay 1.0 App Store
+# release (2026-12-04), checked against the private LiftDay repo
+# (DanXSpace/liftday at 0acc046). Screenshots are real simulator captures with
+# sample data (see docs/asset-rights.md).
 
 title: LiftDay
 metaTitle: LiftDay — Strength Training for iOS   # the full browser-tab and link-preview title
@@ -11,48 +10,47 @@ summary: A native iOS strength training application that simplifies workout plan
 deck: Strength training, without the unnecessary complexity.
 platform: iOS
 role: Independent developer
-stack: [Swift, SwiftUI, SwiftData, Foundation Models, HealthKit]
-status: in-development
+stack: [Swift, SwiftUI, SwiftData, Foundation Models, HealthKit, ActivityKit]
+status: active
 type: application
 year: 2026
 featured: true                      # shows it in the homepage's Selected Work
 order: 1
-thumbnail: ./today-suggestion.png   # cropped to its top in project rows
-# Describes the 4:3 crop from the top that project rows show, not the whole screenshot.
-thumbnailAlt: "A LiftDay Missed Sets suggestion for Romanian Deadlift: drop from 135 lb to 127.5 lb for 12 reps, with Why?, Apply and Dismiss."
+thumbnail: ./logo-thumbnail.png
+thumbnailAlt: "The LiftDay Lift Mark logo: a geometric lime-green L and forward chevron centered on a dark charcoal background."
 live: https://useliftday.com
 ---
 
 import LiftDayArchitecture from '../../../components/diagrams/LiftDayArchitecture.astro';
-import LiftDayTemplateBuilder from '../../../components/diagrams/LiftDayTemplateBuilder.astro';
-import todaySuggestion from './today-suggestion.png';
-import logSet from './log-set.png';
-import aiTemplateReview from './ai-template-review.png';
+import LiftDayPlanBuilder from '../../../components/diagrams/LiftDayPlanBuilder.astro';
+import focusedWorkout from './focused-workout.png';
+import restTimer from './rest-timer.png';
+import buildMyPlan from './build-my-plan.png';
 
 <Gallery
   columns={3}
   priority
   figures={[
     {
-      src: todaySuggestion,
-      alt: "LiftDay's Today screen for a Squat / Bench day. A Missed Sets suggestion card for Romanian Deadlift says sets were missed in consecutive sessions and proposes dropping from 135 lb to 127.5 lb for 12 reps, with Why?, Apply and Dismiss. Below it, First Up shows Barbell Back Squat at 140 lb for 6 reps over 3 sets with 180 seconds of rest, then the rest of the day's exercises.",
+      src: focusedWorkout,
+      alt: "LiftDay's Focused Workout screen for Barbell Back Squat (Exercise 1 of 8) on a Squat / Bench day, with a target of 3 × 6–8 at 185 lb and 180 seconds of rest. A Missed Sets suggestion card proposes dropping from 185 lb to 175 lb for 6 reps with Apply and Dismiss buttons. Below it, three planned sets at 185 lb × 8 and a Log set 1 button.",
       number: 1,
-      label: 'Today',
-      caption: 'A suggestion card above the day’s targets. Sample data.',
+      label: 'Focused workout',
+      caption: 'Logging a set in focused mode, with a Missed Sets suggestion above the set list. Sample data.',
     },
     {
-      src: logSet,
-      alt: 'The Log Set sheet for Barbell Back Squat: weight 140 lb and 6 reps in large numerals, a Plates button, the target of 140 lb for 6 reps, and a Save Set button.',
+      src: restTimer,
+      alt: 'The full-screen Rest Timer after logging Set 1 of Barbell Back Squat at 185 lb × 8: a circular countdown at 2:44 of 3:00, −15 s and +30 s adjustment buttons, a Next card showing Set 2 of 3 at 185 lb × 8, and a Skip rest button.',
       number: 2,
-      label: 'Log set',
-      caption: 'Logging a set against its target.',
+      label: 'Rest timer',
+      caption: 'Full-screen rest countdown between sets, also mirrored on the Lock Screen and Dynamic Island.',
     },
     {
-      src: aiTemplateReview,
-      alt: 'The AI template review screen, headed Review before saving, for the request "3 days a week". Under Understood, a chip for 3 days, and dashed chips marked guessed for general fitness, 45 minutes, full gym, full body, no focus, nothing to protect and a new lifter. A sentence explains the plan: three full-body days for 45-minute sessions. Then the Full Body A day lists Barbell Bench Press, Romanian Deadlift, Overhead Press, Goblet Squat and Incline Dumbbell Row with their sets and reps.',
+      src: buildMyPlan,
+      alt: 'The Build My Plan form, headed Template, with an optional "Or describe it in your own words" text field and Fill Answers button above tapped choices for goal (Get stronger), days per week (3 days) and session length (45 min).',
       number: 3,
-      label: 'AI template',
-      caption: 'Details the request didn’t state are marked as guesses.',
+      label: 'Plan builder',
+      caption: 'Required questions on every iPhone, with optional on-device description pre-fill.',
     },
   ]}
 />
@@ -67,28 +65,28 @@ LiftDay is my attempt to bring those ideas together.
 
 ## The approach
 
-My focus is on reducing friction during workouts, making training data meaningful and creating an interface that feels at home on iOS.
+The focus is on reducing friction during workouts, making training data meaningful and creating an interface that feels at home on iOS.
 
-Rather than building around an overwhelming collection of features, I want the core experience to be simple enough to use consistently.
+Rather than building around an overwhelming collection of features, the core experience stays simple enough to use consistently: open Today to see your targets, log weighted, bodyweight or timed sets in focused mode, rest on pace with a countdown that stays live on the Lock Screen and Dynamic Island, and review your week in plain English.
 
-I'm developing the application natively using Swift and SwiftUI, giving me an opportunity to explore Apple's development ecosystem while building something I can use in my own life.
+LiftDay is built natively in Swift and SwiftUI for iPhone (iOS 17 and later), with a 68-exercise library of looping movement demos and form cues, progress charts for estimated 1RM, top sets and volume, and CSV export.
 
 ## How it's built
 
 LiftDay separates its core training logic from the iOS application itself.
 
-WorkoutCore is a standalone Swift package responsible for training statistics, progression rules, workout plan generation and the validation of AI-generated output. The iOS application handles presentation, persistence and platform integrations.
+WorkoutCore is a standalone Swift package responsible for training statistics, progression rules, workout plan generation and the validation of AI-generated output. The iOS application handles presentation, persistence and platform integrations — including Live Activities via ActivityKit for the rest timer.
 
-Keeping WorkoutCore independent of the interface and database allows me to test the application's core behavior without launching an iOS simulator. It also gives the training logic a clear boundary, independent of how the application looks or stores its data.
+Keeping WorkoutCore independent of the interface and database allows the application's core behavior to be tested without launching an iOS simulator. It also gives the training logic a clear boundary, independent of how the application looks or stores its data.
 
-SwiftData handles local persistence. Body weight is managed differently: Apple Health remains the source of truth for weigh-ins, avoiding duplicate records and unnecessary synchronization logic.
+SwiftData handles local persistence. Apple Health integration is optional: LiftDay can save finished sessions as workouts and read or write weigh-ins, leaving Apple Health as the source of truth for body weight rather than duplicating records.
 
 <Diagram
   number={4}
   label="Application architecture"
   caption="Separation of platform responsibilities from deterministic training logic."
   alt="Diagram of the LiftDay iOS app depending on the WorkoutCore Swift package."
-  description="Two layers joined by one arrow. The top layer is the LiftDay iOS app, with four parts: SwiftUI for presentation, SwiftData for local persistence, HealthKit for body weight from Apple Health, and Foundation Models for the on-device language model. An arrow labelled imports points down to the second layer, WorkoutCore, a Swift package with four responsibilities: training statistics, progression rules, workout plan generation and AI-output validation. No arrow points back up: WorkoutCore depends only on Foundation, with no UI framework and no database."
+  description="Two layers joined by one arrow. The top layer is the LiftDay iOS app, with five parts: SwiftUI for presentation, SwiftData for local persistence, HealthKit for workouts and weigh-ins, Foundation Models for the on-device language model, and ActivityKit for Lock Screen and Dynamic Island rest timers. An arrow labelled imports points down to the second layer, WorkoutCore, a Swift package with four responsibilities: training statistics, progression rules, workout plan generation and AI-output validation. No arrow points back up: WorkoutCore depends only on Foundation, with no UI framework and no database."
 >
   <LiftDayArchitecture />
 </Diagram>
@@ -107,37 +105,41 @@ I wanted the flexibility of a language model without introducing its unpredictab
 
 LiftDay's AI features use Apple's Foundation Models framework, running directly on supported devices.
 
-This eliminates the need for a cloud inference service, avoids per-request API costs and allows supported AI features to work offline. User input processed by these features stays on the device.
+This eliminates the need for a cloud inference service, avoids per-request API costs and allows supported AI features to work offline. User input processed by these features stays on the device, and no account or sign-in is required.
 
-Every AI-powered feature also has a non-AI fallback. On devices without Apple Intelligence, for example, the weekly training review presents a straightforward statistical summary instead of a generated narrative.
+Every AI-powered feature also has a non-AI fallback. On devices without Apple Intelligence, the Plan builder works directly through tapped questions and the Weekly Review renders its full deterministic stats recap without a generated narrative.
 
-AI enhances the experience, but it isn't a requirement for using the application.
+The only network traffic in the app is optional anonymous usage counts (such as "a workout was finished"), posted directly to TelemetryDeck's ingest API rather than bundling a third-party SDK. Those counts never include weights, reps, typed text or Apple Health data, and a single switch in Settings turns them off completely.
 
-### The model reads. Swift decides.
+### The model reads. The person confirms. Swift decides.
 
-The AI workout template builder went through an important architectural change during development.
+The plan builder went through two major architectural changes during development.
 
 My initial approach was to have the language model generate an entire training plan. Testing with the real on-device model exposed several problems: incorrect training frequencies, equipment that contradicted user constraints and inconsistent adherence to instructions.
 
-Rather than continuing to refine the prompt, I reconsidered the responsibility I was giving the model.
+The first redesign separated interpretation from execution: the model extracted structured details with supporting quotes from the user's request, Swift checked every quote against the input, guessed any unread details and built the plan from coaching rules.
 
-The current implementation separates interpretation from execution. The model extracts the user's intent — their goals, available equipment, training frequency and other preferences — and provides supporting excerpts from the original request.
+Real TestFlight testing exposed a subtler flaw in that design. A tester asked for a calisthenics workout and got barbells and machines: the model understood "bodyweight" but quoted a word that wasn't in the text, the evidence check dropped it, and Swift guessed "full gym".
 
-Swift validates those excerpts against the input, distinguishes supported information from assumptions and constructs the workout plan using deterministic rules.
-
-In my testing, this narrower responsibility produced more reliable results.
-
-The most useful lesson wasn't how to write a better prompt. It was recognizing that changing the system's boundaries could address the problem more effectively than asking the model to behave better.
+The shipped 1.0 design fixes that by making the Plan form the single entry point on every iPhone. Goal, days per week, session length and equipment are required answers, and equipment is never guessed. On devices with Apple Intelligence, an optional description box lets the model read what you typed and pre-fill the form after Swift checks every quote. A misreading becomes a blank or editable answer on the form rather than a wrong plan — and iPhones without Apple Intelligence get the exact same plan builder.
 
 <Diagram
   number={5}
-  label="AI template builder"
-  caption="Moving from generative planning to constrained interpretation and deterministic execution."
-  alt="Diagram comparing the first and current designs of the AI template builder."
-  description="Two flows. A, the initial approach: a user request goes to the language model, which produces a workout plan. Observed failures: incorrect training day counts, equipment outside the user's constraints, and inconsistent instruction adherence. B, the revised approach, split by a dashed boundary. Above it, on the model's side, a user request goes to the on-device model, which reads the request and returns structured intent with supporting quotes. Below it, in deterministic Swift, the quotes are checked against the request, the plan is built from coaching rules, and the person sees an editable preview that is saved only on approval. Details without supporting words are shown as guesses."
+  label="Plan builder"
+  caption="Moving from generative planning to constrained pre-fill, user confirmation and deterministic execution."
+  alt="Diagram comparing the first and shipped designs of the LiftDay plan builder."
+  description="Two flows. A, the initial approach: a user request goes to the language model, which produces a workout plan. Observed failures: incorrect training day counts, equipment outside the user's constraints, and inconsistent instruction adherence. B, the shipped approach, split by a dashed boundary. Above it, on the model's side as an optional pre-fill, an optional description goes to the on-device model, which reads the request and returns structured details with supporting quotes. Below it, on the Swift and person side, Swift checks the quotes to fill the Plan form, the person confirms the required answers, and Swift builds the plan from coaching rules. Unconfirmed details stay blank; equipment is never guessed."
 >
-  <LiftDayTemplateBuilder />
+  <LiftDayPlanBuilder />
 </Diagram>
+
+### Tuning progression rules against simulated lifters.
+
+Before shipping 1.0, I built a training history simulator in WorkoutCore and replayed the progression rules across 1,000 simulated lifters per cohort (beginners, experienced lifters, inconsistent schedules, true plateaus and declining strength) with realistic session-to-session variation.
+
+The replay caught two structural problems that manual testing missed. Because holding a weight to build reps through a range counted sets below the top of the range as missed, Failure and Deload fired on roughly 87% of training weeks even for lifters who were steadily progressing. And the original 3-session ±2% Stall band both fired false alarms on normal 1-rep wobbles and missed 43% of true plateaus.
+
+Separating the rep-range floor from the rep goal, raising Failure to 3 consecutive failed sessions, requiring 2 consecutive weeks for Regression and replacing the Stall band with a reset-aware 4-vs-4 mean-set e1RM comparison (−1.5% guard) cut false Deloads to 1.2%–3.1% of weeks while keeping detection on truly declining lifts — all without requiring a SwiftData schema migration.
 
 ### One internal representation.
 
@@ -149,11 +151,11 @@ It's a small architectural decision that removes an entire category of potential
 
 ## Testing and validation
 
-WorkoutCore has automated tests covering training statistics, progression rules, workout plan generation and AI-output validation. These tests run independently of the iOS simulator.
+WorkoutCore has automated unit tests covering training statistics, progression rules, workout plan generation, AI-output validation and a deterministic fuzz suite for Weekly Review time-zone ownership. These tests run independently of the iOS simulator.
 
-Changes to AI prompts undergo a separate evaluation on a Mac with Apple Intelligence. Because the underlying model can change with operating system updates, I treat prompt behavior as something that requires ongoing validation rather than a fixed dependency.
+Changes to the on-device reading prompt are checked against a 228-phrasing evaluation suite run on Apple Intelligence hardware before every release. It counts wrong answers and blank answers separately and blocks release on any new regression or new wrong equipment reading against a checked-in baseline. Because the underlying model can change with operating system updates, prompt behavior is treated as something that requires ongoing validation rather than a fixed dependency.
 
-Interface checks are done by hand in the simulator, on the smallest supported iPhone, at the largest accessibility text size and on the iPhone Duo's outer display. The Duo's inner display hasn't been checked yet.
+Pre-1.0 launch hardening also covered multi-year history performance, TestFlight-to-1.0 store upgrade verification, interruption recovery during active sessions and layout checks across the smallest supported iPhone, the largest accessibility text size (AX5) and the iPhone Duo's outer display (with iPhone Air as the stand-in for its inner display).
 
 ## How I build
 
@@ -167,8 +169,6 @@ I'm interested not just in what AI can build, but in how engineering workflows n
 
 ## Current status
 
-LiftDay is preparing for a TestFlight beta.
+LiftDay 1.0 is live on the [App Store](https://apps.apple.com/us/app/liftday-workout-log/id6837422102) for iPhone (iOS 17 and later), free to download with no account required. More details are on [useliftday.com](https://useliftday.com).
 
-My initial release criterion is simple: someone other than me should be able to install the application, complete a month of training and do so without assistance or data loss.
-
-The next milestone is validating that experience through real-world use.
+The focus now is learning from real-world training sessions, filling genuine gaps in the exercise library rather than chasing a count, and refining the experience based on how lifters actually use it.

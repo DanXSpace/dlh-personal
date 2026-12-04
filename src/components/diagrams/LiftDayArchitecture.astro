@@ -17,9 +17,10 @@ interface Drawing {
 
 const appCells = [
   { lines: ['SwiftUI'], subtitle: ['presentation'] },
-  { lines: ['SwiftData'], subtitle: ['local persistence'] },
-  { lines: ['HealthKit'], wide: ['body weight from', 'Apple Health'], narrow: ['body weight from Apple Health'] },
-  { lines: ['Foundation Models'], wide: ['on-device', 'language model'], narrow: ['on-device language model'] },
+  { lines: ['SwiftData'], wide: ['local', 'persistence'], narrow: ['local persistence'] },
+  { lines: ['HealthKit'], wide: ['workouts and', 'weigh-ins'], narrow: ['workouts and weigh-ins'] },
+  { lines: ['Foundation', 'Models'], wide: ['on-device AI'], narrow: ['on-device language model'] },
+  { lines: ['ActivityKit'], wide: ['Lock Screen', 'rest timer'], narrow: ['Lock Screen rest timer'] },
 ];
 const coreCells = [
   ['Training', 'statistics'],
@@ -28,7 +29,8 @@ const coreCells = [
   ['AI-output', 'validation'],
 ];
 
-const wideX = [16, 191, 366, 541];
+const appWideX = [15, 155, 295, 435, 575];
+const coreWideX = [16, 191, 366, 541];
 const wide: Drawing = {
   viewBox: '0 0 720 420',
   containers: [
@@ -37,14 +39,14 @@ const wide: Drawing = {
   ],
   boxes: [
     ...appCells.map((cell, i) => ({
-      x: wideX[i]!,
+      x: appWideX[i]!,
       y: 44,
-      w: 163,
+      w: 130,
       h: 110,
       lines: cell.lines,
       subtitle: cell.subtitle ?? cell.wide,
     })),
-    ...coreCells.map((lines, i) => ({ x: wideX[i]!, y: 280, w: 163, h: 90, lines })),
+    ...coreCells.map((lines, i) => ({ x: coreWideX[i]!, y: 280, w: 163, h: 90, lines })),
   ],
   arrows: [arrow([[360, 171], [360, 236]])],
   texts: [
@@ -55,13 +57,13 @@ const wide: Drawing = {
   ],
 };
 
-const narrowY = [38, 96, 154, 212];
-const coreY = [374, 422, 470, 518];
+const narrowY = [38, 96, 154, 212, 270];
+const coreY = [432, 480, 528, 576];
 const narrow: Drawing = {
-  viewBox: '0 0 340 630',
+  viewBox: '0 0 340 690',
   containers: [
-    { x: 0.5, y: 0.5, w: 339, h: 276 },
-    { x: 0.5, y: 336.5, w: 339, h: 236 },
+    { x: 0.5, y: 0.5, w: 339, h: 334 },
+    { x: 0.5, y: 394.5, w: 339, h: 236 },
   ],
   boxes: [
     ...appCells.map((cell, i) => ({
@@ -69,18 +71,18 @@ const narrow: Drawing = {
       y: narrowY[i]!,
       w: 316,
       h: 50,
-      lines: cell.lines,
+      lines: [cell.lines.join(' ')],
       subtitle: cell.subtitle ?? cell.narrow,
     })),
     ...coreCells.map((lines, i) => ({ x: 12, y: coreY[i]!, w: 316, h: 40, lines: [lines.join(' ')] })),
   ],
-  arrows: [arrow([[170, 277], [170, 336]])],
+  arrows: [arrow([[170, 335], [170, 394]])],
   texts: [
     { x: 12, y: 24, text: 'LiftDay · iOS app', label: true, muted: true },
-    { x: 182, y: 312, text: 'imports', muted: true },
-    { x: 12, y: 360, text: 'WorkoutCore · Swift package', label: true, muted: true },
-    { x: 0, y: 600, text: 'WorkoutCore depends only on', muted: true },
-    { x: 0, y: 618, text: 'Foundation: no UI framework, no database.', muted: true },
+    { x: 182, y: 370, text: 'imports', muted: true },
+    { x: 12, y: 418, text: 'WorkoutCore · Swift package', label: true, muted: true },
+    { x: 0, y: 658, text: 'WorkoutCore depends only on', muted: true },
+    { x: 0, y: 676, text: 'Foundation: no UI framework, no database.', muted: true },
   ],
 };
 
